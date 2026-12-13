@@ -1,5 +1,5 @@
 {
-    "version": "0.1.92",
+    "version": "0.1.97",
     "description": "Live desktop dictation with a themed overlay and local speech recognition.",
     "homepage": "https://github.com/bakkensoftware/chitchat-releases",
     "license": {
@@ -14,8 +14,8 @@
     "depends": "main/uv",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/bakkensoftware/chitchat-releases/releases/download/v0.1.92/chitchat-setup-0.1.92.exe#/dl.7z",
-            "hash": "574fc9b292af99aa35fd8461bb3ce75d63d29e29aace1e5248e7ab714d6b0c38"
+            "url": "https://github.com/bakkensoftware/chitchat-releases/releases/download/v0.1.97/chitchat-setup-0.1.97.exe#/dl.7z",
+            "hash": "53fab2cd41bc81da29b4de64424d5b3af16321d2c637ef40281f0d67973a209c"
         }
     },
     "bin": "chitchat.exe",
