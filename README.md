@@ -17,8 +17,19 @@ see [what is saved and how to delete it](PRIVACY.md#stored-data-and-deletion).
 
 ## Install
 
-ChitChat is available for **64-bit Windows**. Choose Scoop if you already use
-it, or download the Windows installer.
+ChitChat is available for **64-bit Windows**. Install with WinGet, use Scoop
+if you already have it, or download the Windows installer.
+
+### With WinGet
+
+Open PowerShell and run:
+
+```powershell
+winget install --exact --id BakkenSoftware.Chitchat --source winget --scope user --silent
+```
+
+WinGet installs ChitChat and **uv**, the tool used to set up its local speech
+engine. Then follow [Set up local dictation](#set-up-local-dictation) below.
 
 ### With Scoop
 
@@ -51,14 +62,22 @@ signing out.
    winget install --exact --id astral-sh.uv --source winget
    ```
 
-3. Open a **new** PowerShell window, then download the speech engine and
-   model and start ChitChat:
+3. Follow [Set up local dictation](#set-up-local-dictation) below.
 
-   ```powershell
-   $chitchat = "$env:LOCALAPPDATA\Programs\chitchat-sonnet\chitchat.exe"
-   & $chitchat setup
-   & $chitchat start
-   ```
+The release page also includes `SHA256SUMS.txt` to verify the download.
+[Browse all release notes and downloads](https://github.com/bakkensoftware/chitchat-releases/releases).
+
+### Set up local dictation
+
+After installing with WinGet or the Windows installer, open a **new**
+PowerShell window so uv is available, then download the speech engine and
+model and start ChitChat:
+
+```powershell
+$chitchat = "$env:LOCALAPPDATA\Programs\chitchat-sonnet\chitchat.exe"
+& $chitchat setup
+& $chitchat start
+```
 
 The installer creates desktop and Start menu shortcuts and starts ChitChat
 automatically when you sign in to your Windows account. The one-time
@@ -67,9 +86,6 @@ automatically when you sign in to your Windows account. The one-time
 If you selected a different installation folder, use its `chitchat.exe` path
 in the command above. The installer does not add `chitchat` to PowerShell's
 command search path.
-
-The release page also includes `SHA256SUMS.txt` to verify the download.
-[Browse all release notes and downloads](https://github.com/bakkensoftware/chitchat-releases/releases).
 
 ## Use ChitChat
 
@@ -87,8 +103,22 @@ is also running as administrator.
 
 ## Update or remove
 
-Use one installation method at a time. Scoop and the Windows installer
-share the same settings, recordings and speech model.
+Use one installation method at a time. All methods share the same settings,
+recordings and speech model.
+
+### WinGet
+
+To update:
+
+```powershell
+winget upgrade --exact --id BakkenSoftware.Chitchat --source winget --silent
+```
+
+To uninstall:
+
+```powershell
+winget uninstall --exact --id BakkenSoftware.Chitchat --source winget --silent
+```
 
 ### Scoop
 
@@ -122,16 +152,17 @@ scoop uninstall chitchat
 Download and run the newer installer to update. To uninstall, open
 **Windows Settings > Apps** and remove ChitChat.
 
-Both installation methods keep your settings, recordings, transcripts and
+All installation methods keep your settings, recordings, transcripts and
 downloaded speech engine when updating or uninstalling. To remove that
 data too, follow the [data deletion instructions](PRIVACY.md#stored-data-and-deletion).
 
 ## Help and other speech options
 
-If setup or dictation fails, run `chitchat doctor` in PowerShell to check
-the installation. For the Windows installer, use `& $chitchat doctor` in
-the PowerShell window where you set `$chitchat` above. `chitchat help`
-lists the available commands.
+If setup or dictation fails, use `doctor` to check the installation and
+`help` to list the available commands. With Scoop, run `chitchat doctor`
+or `chitchat help`. With WinGet or the Windows installer, use
+`& $chitchat doctor` or `& $chitchat help` in the PowerShell window where
+you set `$chitchat` above.
 
 Phonon-2 is the default. An optional **OpenAI** provider is also available
 in configuration, using your own API key. That option needs internet access
