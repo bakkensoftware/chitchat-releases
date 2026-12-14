@@ -9,6 +9,10 @@ on:
       version:
         description: Public version (empty selects latest)
         type: string
+      verify_catalog:
+        description: Verify an approved community package without submitting
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -33,7 +37,9 @@ jobs:
           else { ./scripts/build-chocolatey.ps1 }
       - name: Test real package lifecycle and local speech
         shell: pwsh
-        run: ./scripts/test-chocolatey.ps1 -Lifecycle
+        env:
+          VERIFY_CATALOG: ${{ inputs.verify_catalog }}
+        run: ./scripts/test-chocolatey.ps1 -Lifecycle -Community:($env:VERIFY_CATALOG -eq 'true')
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,7 +49,7 @@ jobs:
             out/chocolatey/version.txt
             out/chocolatey/transcript.txt
       - name: Submit verified package
-        if: (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && vars.CHOCOLATEY_PUBLISH_ENABLED == 'true'
+        if: ${{ !inputs.verify_catalog && (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && vars.CHOCOLATEY_PUBLISH_ENABLED == 'true' }}
         shell: pwsh
         env:
           CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}

@@ -1,4 +1,4 @@
-param([switch]$Lifecycle)
+param([switch]$Lifecycle, [switch]$Community)
 $ErrorActionPreference = 'Stop'
 function Check($Ok, $Name) { if (-not $Ok) { throw $Name }; Write-Host "PASS: $Name" }
 $root = Split-Path -Parent $PSScriptRoot
@@ -27,7 +27,14 @@ try {
     Check $rejected 'Reject another-channel registration outside default path'
 } finally { Remove-Item -LiteralPath $key -Recurse }
 $version = (Get-Content "$root/out/chocolatey/version.txt").Trim()
-choco install chitchat --version $version --source "$root/out/chocolatey;https://community.chocolatey.org/api/v2/" -y --no-progress
+$source = "$root/out/chocolatey;https://community.chocolatey.org/api/v2/"
+if ($Community) {
+    [xml]$entry = (Invoke-WebRequest "https://community.chocolatey.org/api/v2/Packages(Id='chitchat',Version='$version')").Content
+    $approved = $entry.SelectSingleNode("/*[local-name()='entry']/*[local-name()='properties']/*[local-name()='IsApproved']")
+    Check ($approved.InnerText -eq 'true') 'Community version is approved before catalog installation'
+    $source = 'https://community.chocolatey.org/api/v2/'
+}
+choco install chitchat --version $version --source $source -y --no-progress
 Check ($LASTEXITCODE -eq 0) 'Real Chocolatey installation with dependencies'
 $cc = "$app/chitchat.exe"
 Check ((Get-ItemProperty $key).DisplayVersion -eq "$version.0") 'HKCU installed .0 version'
@@ -69,7 +76,7 @@ New-Item -ItemType Directory "$data/history" -Force | Out-Null
 $config = "$settings/config.json"
 if (-not (Test-Path $config)) { New-Item -ItemType Directory $settings -Force | Out-Null; '{}' | Set-Content $config }
 $configHash = (Get-FileHash $config).Hash
-choco install chitchat --version $version --source "$root/out/chocolatey" --force -y --no-progress
+choco install chitchat --version $version --source $source --force -y --no-progress
 Check ($LASTEXITCODE -eq 0) 'Real package reinstall'
 Check ((Get-FileHash $config).Hash -eq $configHash -and (Get-Content "$data/history/chocolatey.txt") -eq 'retained history') 'Reinstall retains data'
 choco uninstall chitchat -y --no-progress
