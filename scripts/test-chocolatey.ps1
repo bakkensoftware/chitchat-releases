@@ -10,7 +10,7 @@ $settings = "$env:APPDATA/chitchat-sonnet"
 $data = "$env:LOCALAPPDATA/chitchat-sonnet"
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\chitchat-sonnet'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-Check (-not (Test-Path $app) -and -not (Test-Path $settings) -and -not (Test-Path $data)) 'Clean installing-user profile'
+Check (-not (Test-Path $app) -and -not (Test-Path $key) -and -not (Test-Path $settings) -and -not (Test-Path $data)) 'Clean installing-user profile'
 $ownerFile = Join-Path $env:ChocolateyInstall '.chitchat-installing-user.sid'
 Check (-not (Test-Path $ownerFile)) 'No existing package owner'
 $rejected = $false
