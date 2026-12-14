@@ -30,5 +30,5 @@ only after approval and a successful real catalog installation. Keep the root
 consumer guide's offline/privacy, setup and existing channel instructions intact.
 
 Official references: [package creation](https://docs.chocolatey.org/en-us/create/create-packages/),
-[publisher authentication](https://docs.chocolatey.org/en-us/choco/commands/api-key/),
+[publisher authentication](https://docs.chocolatey.org/docs/commands-apikey/),
 and [community moderation](https://docs.chocolatey.org/en-us/community-repository/moderation/).
