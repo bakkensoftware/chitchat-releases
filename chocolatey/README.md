@@ -28,6 +28,9 @@ cannot publish. Check existing submissions before manually repeating a version.
 Submission is followed by community moderation. Advertise community availability
 only after approval and a successful real catalog installation. Keep the root
 consumer guide's offline/privacy, setup and existing channel instructions intact.
+After approval, dispatch with `verify_catalog=true` and the approved version to
+exercise installation/reinstall/removal from the community feed. This mode checks
+approval first and cannot push another package.
 
 Official references: [package creation](https://docs.chocolatey.org/en-us/create/create-packages/),
 [publisher authentication](https://docs.chocolatey.org/docs/commands-apikey/),
