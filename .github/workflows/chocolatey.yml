@@ -1,0 +1,55 @@
+name: Chocolatey package
+on:
+  pull_request:
+    paths: ['chocolatey/**', 'scripts/*chocolatey.ps1', '.github/workflows/chocolatey.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Public version (empty selects latest)
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: chocolatey
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && 'main' || github.ref }}
+      - name: Build public package
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.event.release.tag_name }}
+        run: |
+          ./scripts/test-chocolatey.ps1
+          $version = $env:RELEASE_VERSION -replace '^v',''
+          if ($version) { ./scripts/build-chocolatey.ps1 -Version $version }
+          else { ./scripts/build-chocolatey.ps1 }
+      - name: Test real package lifecycle and local speech
+        shell: pwsh
+        run: ./scripts/test-chocolatey.ps1 -Lifecycle
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chocolatey-package
+          path: |
+            out/chocolatey/*.nupkg
+            out/chocolatey/version.txt
+            out/chocolatey/transcript.txt
+      - name: Submit verified package
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CHOCOLATEY_PUBLISH_ENABLED == 'true'
+        shell: pwsh
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          if (-not $env:CHOCOLATEY_API_KEY) { throw 'Configure the publisher credential before enabling submission.' }
+          $package = @(Get-ChildItem out/chocolatey/*.nupkg)
+          if ($package.Count -ne 1) { throw 'Expected one tested package.' }
+          choco push $package[0].FullName --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY --no-progress
+          if ($LASTEXITCODE) { throw 'Chocolatey community submission failed.' }

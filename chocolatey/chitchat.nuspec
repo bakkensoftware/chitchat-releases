@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>chitchat</id><version>__VERSION__</version><title>ChitChat</title>
+    <authors>Bakken Software</authors><owners>Bakken Software</owners>
+    <projectUrl>https://github.com/bakkensoftware/chitchat-releases</projectUrl>
+    <packageSourceUrl>https://github.com/bakkensoftware/chitchat-releases/tree/main/chocolatey</packageSourceUrl>
+    <licenseUrl>https://github.com/bakkensoftware/chitchat-releases/blob/main/LICENSE.md</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <bugTrackerUrl>https://github.com/bakkensoftware/chitchat-releases/issues</bugTrackerUrl>
+    <tags>chitchat dictation speech offline windows</tags>
+    <summary>Offline Windows dictation with a live overlay.</summary>
+    <description>ChitChat types your speech into the selected Windows text box using local Phonon-2 recognition. First speech setup downloads Python, dependencies and the model; everyday local dictation then works offline. Recordings and transcripts are retained locally. Optional OpenAI transcription requires a key and sends audio to the configured service.
+
+This package installs the x64 Windows application for the account running Chocolatey, including its HKCU login startup and shortcuts. Run installation, upgrades and uninstall as that same user. UAC elevation for the same user is supported; alternate administrator credentials target that administrator, not the desktop user. SYSTEM installation is unsupported. Chocolatey's machine inventory does not make this an all-users installation. Do not mix installation channels.
+
+After installation open a fresh PowerShell window and run:
+&amp; "$env:LOCALAPPDATA\Programs\chitchat-sonnet\chitchat.exe" setup
+&amp; "$env:LOCALAPPDATA\Programs\chitchat-sonnet\chitchat.exe" start
+
+The registered application version has a trailing .0. Updates and removal retain settings, recordings and the downloaded engine. See the project documentation for privacy and data deletion.</description>
+    <releaseNotes>https://github.com/bakkensoftware/chitchat-releases/releases/tag/v__VERSION__</releaseNotes>
+    <dependencies><dependency id="uv" /></dependencies>
+  </metadata>
+  <files><file src="tools\**" target="tools" /></files>
+</package>
