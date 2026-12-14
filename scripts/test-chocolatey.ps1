@@ -13,6 +13,19 @@ $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 Check (-not (Test-Path $app) -and -not (Test-Path $settings) -and -not (Test-Path $data)) 'Clean installing-user profile'
 $ownerFile = Join-Path $env:ChocolateyInstall '.chitchat-installing-user.sid'
 Check (-not (Test-Path $ownerFile)) 'No existing package owner'
+$rejected = $false
+try {
+    $env:chocolateyInstallArguments = '/D=C:\custom-chitchat'
+    try { & "$root/out/chocolatey/package/tools/chocolateyinstall.ps1" } catch { $rejected = $_.Exception.Message -like '*Custom installer arguments*' }
+    Check $rejected 'Reject custom installer path before installing'
+} finally { Remove-Item Env:chocolateyInstallArguments }
+try {
+    New-Item $key -Force | Out-Null
+    New-ItemProperty $key -Name InstallLocation -Value 'C:\custom-chitchat' | Out-Null
+    $rejected = $false
+    try { & "$root/out/chocolatey/package/tools/chocolateyinstall.ps1" } catch { $rejected = $_.Exception.Message -like '*another channel*' }
+    Check $rejected 'Reject another-channel registration outside default path'
+} finally { Remove-Item -LiteralPath $key -Recurse }
 $version = (Get-Content "$root/out/chocolatey/version.txt").Trim()
 choco install chitchat --version $version --source "$root/out/chocolatey;https://community.chocolatey.org/api/v2/" -y --no-progress
 Check ($LASTEXITCODE -eq 0) 'Real Chocolatey installation with dependencies'
