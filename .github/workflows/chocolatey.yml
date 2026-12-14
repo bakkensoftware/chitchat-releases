@@ -43,7 +43,7 @@ jobs:
             out/chocolatey/version.txt
             out/chocolatey/transcript.txt
       - name: Submit verified package
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CHOCOLATEY_PUBLISH_ENABLED == 'true'
+        if: (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && vars.CHOCOLATEY_PUBLISH_ENABLED == 'true'
         shell: pwsh
         env:
           CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}

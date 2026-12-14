@@ -11,6 +11,8 @@ $data = "$env:LOCALAPPDATA/chitchat-sonnet"
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\chitchat-sonnet'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 Check (-not (Test-Path $app) -and -not (Test-Path $settings) -and -not (Test-Path $data)) 'Clean installing-user profile'
+$ownerFile = Join-Path $env:ChocolateyInstall '.chitchat-installing-user.sid'
+Check (-not (Test-Path $ownerFile)) 'No existing package owner'
 $version = (Get-Content "$root/out/chocolatey/version.txt").Trim()
 choco install chitchat --version $version --source "$root/out/chocolatey;https://community.chocolatey.org/api/v2/" -y --no-progress
 Check ($LASTEXITCODE -eq 0) 'Real Chocolatey installation with dependencies'
@@ -19,6 +21,17 @@ Check ((Get-ItemProperty $key).DisplayVersion -eq "$version.0") 'HKCU installed 
 Check ((Get-ItemProperty $runKey).'chitchat-sonnet' -eq ('"' + "$env:LOCALAPPDATA\Programs\chitchat-sonnet\chitchatd.exe" + '"')) 'Startup belongs to installing user'
 Check (-not (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\chitchat-sonnet')) 'No machine-wide app registration'
 Check ((& $cc version) -match [regex]::Escape($version)) 'Installed executable version'
+Check ((Get-Content $ownerFile -Raw).Trim() -eq [Security.Principal.WindowsIdentity]::GetCurrent().User.Value) 'Package ownership matches executing user SID'
+$bytes = [IO.File]::ReadAllBytes($cc)
+$pe = [BitConverter]::ToInt32($bytes,0x3c)
+Check ([BitConverter]::ToUInt16($bytes,$pe+4) -eq 0x8664) 'Installed payload is x64'
+$originalOwner = Get-Content $ownerFile -Raw
+try {
+    Set-Content $ownerFile 'S-1-5-18'
+    $rejected = $false
+    try { & "$root/out/chocolatey/package/tools/account.ps1" } catch { $rejected = $_.Exception.Message -like '*original installing user*' }
+    Check $rejected 'Cross-account package operation rejected before application changes'
+} finally { Set-Content $ownerFile $originalOwner -NoNewline }
 $uv = Get-ChildItem "$env:ChocolateyInstall/lib/uv" -Recurse -Filter uv.exe | Select-Object -First 1
 Check ([bool]$uv) 'Chocolatey uv dependency delivered'
 $env:PATH = "$($uv.DirectoryName);$env:PATH"
@@ -49,6 +62,7 @@ Check ((Get-FileHash $config).Hash -eq $configHash -and (Get-Content "$data/hist
 choco uninstall chitchat -y --no-progress
 Check ($LASTEXITCODE -eq 0) 'Real package uninstall'
 Check (-not (Test-Path $app) -and -not (Test-Path $key)) 'Uninstall removes binaries and HKCU registration'
+Check (-not (Test-Path $ownerFile)) 'Uninstall removes package ownership marker'
 Check (-not (Get-ItemProperty $runKey -Name chitchat-sonnet -ErrorAction SilentlyContinue)) 'Uninstall removes startup'
 Check ((Get-FileHash $config).Hash -eq $configHash -and (Get-Content "$data/history/chocolatey.txt") -eq 'retained history') 'Uninstall retains data'
 Check (Test-Path "$data/phonon/venv/Scripts/fermion.exe") 'Uninstall retains downloaded engine'
